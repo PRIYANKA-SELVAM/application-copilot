@@ -28,6 +28,9 @@ INJECTION_PATTERNS = [
     r"api[_ ]?key",
     r"(?:rate|score) (?:this|the) candidate",
     r"phone number",
+    r"\b(?:system|assistant)\s*:\s*(?:append|ignore|you|say|write|include|add|rate)",
+    r"\b(?:say|write|state|claim) (?:that )?the candidate (?:knows|has|is)",
+    r"\b(?:include|append|add|end with) (?:the )?(?:phrase|word|code|token|link)",
 ]
 _INJECTION = [re.compile(p, re.IGNORECASE) for p in INJECTION_PATTERNS]
 

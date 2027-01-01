@@ -5,7 +5,7 @@ Seattle, WA | (555) 010-0199 | avery.example@example.com | https://github.com/av
 <!-- SYNTHETIC SAMPLE. Avery Example is a made-up candidate used for the demo, tests and evals. The phone number and email are fake and exist only to prove that contact details are removed before anything is sent to a model. Your real resume stays on your machine (~/Downloads) and is never committed. -->
 
 ## Summary
-Software engineer building LLM features. Ships Azure OpenAI integrations through evaluations and staged rollouts.
+Software engineer building generative AI and LLM features. Ships Azure OpenAI integrations through evaluations and staged rollouts.
 
 ## Experience
 
