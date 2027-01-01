@@ -25,6 +25,7 @@ STREET = re.compile(r"\b\d{1,6}\s+(?:[NSEW]\.?\s+)?(?:[A-Z0-9][\w.-]*\s+){1,4}(?
 ZIP = re.compile(r"\b([A-Z]{2})\s+\d{5}(?:-\d{4})?\b")
 PUBLIC_LINKS = ("priyanka-selvam.github.io/portfolio", "github.com/priyanka-selvam", "linkedin.com/in/priyanka-selvam93")
 COMMENT = re.compile(r"<!--.*?-->", re.DOTALL)
+PLACEHOLDER = re.compile(r"\[(?:phone|email|link|address) removed\]")
 WORD = re.compile(r"[a-z0-9#+.]+")
 STOPWORDS = set("""a an and are as at be by for from has have in is it its of on or our the their this to
 we with you your will who what work working team teams role experience years strong skills ability""".split())
@@ -105,7 +106,8 @@ def contact_details(raw_text):
     name = lines[0] if lines else ""
     email = EMAIL.search(raw_text)
     phone = PHONE.search(raw_text)
-    links = [u.rstrip("/.,;") for u in URL.findall(raw_text) if _public_link(u)]
+    header = "\n".join(lines[:6])
+    links = [u.rstrip("/.,;") for u in URL.findall(header)]
     location = re.search(r"\b(Redmond|Seattle|Bellevue|Kirkland),\s*(WA|Washington)\b", raw_text)
     return {
         "name": name if len(name) < 60 else "",
@@ -132,8 +134,9 @@ def parse_resume(raw_text):
             elif not line.startswith("# "):
                 section = plain.title() if plain.isupper() else plain
             continue
-        if plain == contact["name"] or re.fullmatch(r"(?:\[(?:phone|email|link|address) removed\][\s|,·•-]*)+", plain):
-            continue
+        leftover = PLACEHOLDER.sub("", plain)
+        if plain == contact["name"] or (leftover != plain and len(re.sub(r"[\W_]+", "", leftover)) < 30):
+            continue  # the contact line: kept locally in `contact`, never in the model's view
         lines.append(ResumeLine(section, plain.lstrip("-*•▪● ").strip()))
     body = "\n".join(l.text for l in lines)
     return Resume(text=body, lines=lines, skills=find_skills(body),
@@ -168,6 +171,9 @@ def load_resume(path, policy=None):
     data = policy.read_bytes(path) if policy else path.read_bytes()
     if path.suffix.lower() == ".docx":
         raw = docx_text(data)
+    elif path.suffix.lower() == ".pdf":
+        from pypdf import PdfReader
+        raw = "\n".join(page.extract_text() or "" for page in PdfReader(io.BytesIO(data)).pages)
     else:
         raw = data.decode("utf-8")
     return parse_resume(raw)
