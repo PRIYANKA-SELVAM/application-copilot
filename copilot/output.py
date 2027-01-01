@@ -20,11 +20,12 @@ import re
 from .documents import cover_letter_docx, cover_letter_pdf, letter_parts
 from .fsguard import OWN_MARKER
 
-UNSAFE = re.compile(r'[\\/:*?"<>|\x00-\x1f\x7f]+')
+SEPARATORS = re.compile(r"[\\/|]+")
+UNSAFE = re.compile(r'[:*?"<>\x00-\x1f\x7f]+')
 
 
 def safe_name(text, limit=150):
-    text = UNSAFE.sub("-", text or "")
+    text = UNSAFE.sub(" ", SEPARATORS.sub("-", text or ""))
     text = re.sub(r"\s+", " ", text).strip(" .-")
     return text[:limit].rstrip(" .-") or "Untitled"
 
