@@ -9,5 +9,5 @@ out/
 *.pdf
 /data/*
 !/data/boards.json
-!/data/resume.md
+!/data/sample_resume.md
 !/data/demo_tracker.csv

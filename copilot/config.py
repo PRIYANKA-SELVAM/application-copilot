@@ -18,7 +18,8 @@ PUBLIC_RESUME_URL = "https://priyanka-selvam.github.io/portfolio/resume.pdf"
 PAGES_URL = "https://priyanka-selvam.github.io/application-copilot/"
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
-PUBLIC_RESUME = REPO_ROOT / "data" / "resume.md"
+SAMPLE_RESUME = REPO_ROOT / "data" / "sample_resume.md"  # synthetic candidate for demos, tests and evals
+SAMPLE_TRACKER = REPO_ROOT / "data" / "demo_tracker.csv"
 BOARDS_FILE = REPO_ROOT / "data" / "boards.json"
 
 DOWNLOADS = Path("~/Downloads").expanduser()
@@ -58,7 +59,10 @@ class Settings:
 def _config(home):
     config_file = home / "config.json"
     if config_file.exists():
-        return json.loads(config_file.read_text())
+        try:
+            return json.loads(config_file.read_text())
+        except ValueError:
+            raise SystemExit(f"{config_file} is not valid JSON; fix or delete it, then run `python -m copilot setup`.")
     return {}
 
 
