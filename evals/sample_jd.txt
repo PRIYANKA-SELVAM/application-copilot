@@ -1,0 +1,8 @@
+About the role
+We are hiring an AI Engineer to build LLM features. Location: Redmond, WA
+Requirements:
+- Python and SQL
+- Azure OpenAI and prompt engineering
+- Experience with LangChain and RAG pipelines
+Salary: $140,000 - $190,000
+We are unable to sponsor visas for this role.

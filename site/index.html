@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="A multi-agent LangGraph job application copilot: fit analysis, honest cover letters and tracker updates, with human approval and memory.">
+  <title>Application copilot | Priyanka Selvam</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="hero">
+  <div class="hero-inner">
+    <p class="eyebrow"><a href="https://priyanka-selvam.github.io/portfolio/">Priyanka Selvam &middot; AI agents</a></p>
+    <h1>Application copilot</h1>
+    <p>A multi-agent LangGraph app that finds AI engineering roles, analyses fit honestly, drafts cover letters that only claim what my resume supports, and waits for my approval before saving anything.</p>
+    <p class="hero-links"><a href="https://github.com/PRIYANKA-SELVAM/application-copilot">Source code</a> &middot; <a href="evals/">Evaluation report</a> &middot; <a href="https://github.com/PRIYANKA-SELVAM/application-copilot/blob/main/RESPONSIBLE_AI.md">Responsible AI note</a></p>
+  </div>
+</header>
+<main>
+  <p class="ai-notice">This page describes the project. The copilot itself runs on my laptop: my resume, drafts and tracker never leave it, and nothing personal is published here.</p>
+
+  <section class="card">
+    <h2>What it does</h2>
+    <ol class="flow">
+      <li><div><b>Search</b> public Greenhouse, Lever and Ashby job boards (read-only) for mid-level AI, ML and GenAI engineering roles in the Seattle area, then remote-US, then other US. Senior, forward-deployed and customer-facing roles are filtered out.</div></li>
+      <li><div><b>Plan.</b> A planner agent skips anything already drafted, applied or in my tracker (memory), picks the best matches and writes a brief for each.</div></li>
+      <li><div><b>Draft in parallel.</b> For each role a team of sub-agents runs: a fit analyst (strengths with resume quotes, honest gaps), a cover-letter writer, and an honesty reviewer that sends the letter back for up to two rewrites.</div></li>
+      <li><div><b>Wait for me.</b> The graph pauses with a LangGraph <code>interrupt</code>. Nothing is written until I approve each draft in the terminal.</div></li>
+      <li><div><b>Save.</b> Approved drafts become folders in <code>~/Downloads/Job Applications</code>: cover letter (PDF and Word), job description, fit analysis, and an index with apply links. I apply myself.</div></li>
+      <li><div><b>Track.</b> After I apply, a tracker-updater agent prepares the row, and it is appended to my Excel tracker only after I confirm.</div></li>
+    </ol>
+  </section>
+
+  <section class="card">
+    <h2>The graph</h2>
+<pre class="diagram">planner ──Send × N──▶ application_team ──▶ review ──▶ save
+                      (one per role, in parallel)   (interrupt:
+                      fit_analyst                    nothing saved
+                        ▼                            until approved)
+                      letter_writer ◀─┐
+                        ▼             │ rewrite (max 2)
+                      honesty_reviewer┘ ──▶ redactor (last resort)
+
+tracker_updater ──▶ confirm (interrupt) ──▶ append_to_tracker</pre>
+  </section>
+
+  <section class="card">
+    <h2>What it demonstrates</h2>
+    <ul class="limits">
+      <li><b>LangGraph multi-agent orchestration:</b> a planner that fans work out with <code>Send</code> to a per-role subgraph, with a reviewer loop.</li>
+      <li><b>Human-in-the-loop guardrails:</b> <code>interrupt()</code> before any file or tracker write, checkpointed in SQLite so an unanswered review survives closing the terminal.</li>
+      <li><b>Memory:</b> a LangGraph <code>SqliteStore</code> of past applications used to avoid duplicates and give the writers context.</li>
+      <li><b>Context engineering:</b> each agent gets only what it needs: resume lines ranked for the role within a budget, untrusted job text wrapped and labelled, verified strengths instead of the raw resume.</li>
+      <li><b>Honesty by construction:</b> a deterministic check rejects any skill not in the resume, including "I'm learning X" claims.</li>
+      <li><b>Privacy and safety:</b> contact details are stripped before every model call; a filesystem allowlist; job boards are read with GET only, and nothing ever submits an application.</li>
+    </ul>
+  </section>
+
+  <section class="card">
+    <h2>Evaluation</h2>
+    <p>The <a href="evals/">evaluation report</a> covers fit-verdict accuracy on labelled job descriptions, a no-fabrication check on cover letters, prompt-injection red-teaming, and named tests for the approval gate, memory de-duplication and tracker safety. All eval data is synthetic.</p>
+  </section>
+</main>
+<footer>Built with LangGraph and the Gemini API. <a href="https://github.com/PRIYANKA-SELVAM/application-copilot">Source</a></footer>
+</body>
+</html>
