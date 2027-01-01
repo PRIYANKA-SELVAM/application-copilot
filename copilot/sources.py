@@ -108,6 +108,11 @@ def salary_from_text(text):
     return re.sub(r"\s+", " ", match.group(0)).strip() if match else ""
 
 
+def location_from_text(text):
+    match = re.search(r"(?i)\b(?:location|based in)\s*[:\-]\s*([^\n.;|*]{2,80})", text or "")
+    return match.group(1).strip() if match else ""
+
+
 def sponsorship_from_text(text):
     """('Sponsorship available' | 'No sponsorship' | 'Not mentioned', evidence sentence)."""
     for sentence in re.split(r"(?<=[.!?])\s+|\n+", text or ""):

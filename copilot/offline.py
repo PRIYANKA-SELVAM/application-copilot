@@ -5,10 +5,8 @@ every task from the structured `data` the agents pass alongside their prompts. I
 are plain templates: useful to exercise the pipeline and the guardrails, not to judge writing.
 """
 
-import re
-
 from .skills import find_skills
-from .sources import salary_from_text
+from .sources import location_from_text, salary_from_text
 
 
 class OfflineModel:
@@ -59,8 +57,7 @@ class OfflineModel:
 
     def _tracker(self, data):
         text = data.get("description", "")
-        location = re.search(r"(?im)^\s*(?:location|based in)\s*[:\-]\s*(.+)$", text)
-        return {"location": location.group(1).strip() if location else "", "salary_range": salary_from_text(text)}
+        return {"location": location_from_text(text), "salary_range": salary_from_text(text)}
 
     def _judge(self, data):
         return {"groundedness": 5, "specificity": 3, "tone": 4, "reasoning": "Offline model: not a real judgement."}

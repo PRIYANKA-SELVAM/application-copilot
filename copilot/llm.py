@@ -7,6 +7,7 @@ the whole graph can run, be tested and be evaluated without an API key.
 
 import json
 import re
+import threading
 import time
 from http.client import HTTPException
 from urllib.error import HTTPError
@@ -95,13 +96,16 @@ class GeminiModel:
         self.min_interval, self.clock, self.sleep = min_interval, clock, sleep
         self.calls = 0
         self._last = None
+        self._lock = threading.Lock()  # the team runs roles in parallel; keep requests paced
 
     def _pace(self):
-        if self.min_interval and self._last is not None:
-            wait = self.min_interval - (self.clock() - self._last)
-            if wait > 0:
-                self.sleep(wait)
-        self._last = self.clock()
+        with self._lock:
+            if self.min_interval and self._last is not None:
+                wait = self.min_interval - (self.clock() - self._last)
+                if wait > 0:
+                    self.sleep(wait)
+            self._last = self.clock()
+            self.calls += 1
 
     def run(self, task, system, prompt, data=None, *, json_mode=True, temperature=0.2):
         # Privacy gate at the network boundary: no phone numbers, emails, street addresses
@@ -117,7 +121,6 @@ class GeminiModel:
         last_error = None
         for _ in range(2):  # one retry if the JSON is unusable
             self._pace()
-            self.calls += 1
             text = response_text(self.request(self.api_key, payload, self.name))
             if not json_mode:
                 return text.strip()
