@@ -53,22 +53,32 @@ tracker_updater ──▶ confirm ──▶ append_to_tracker          (python -
 
 ## Set up (once)
 
-You need Python 3.11 or newer (`python3 --version`).
+You need Python 3.10 or newer. Check with `python3 --version`; if it says 3.8 or 3.9 (for example the Anaconda default), install Python 3.12 with Homebrew (it sits alongside Anaconda, nothing is replaced):
 
 ```bash
+brew install python@3.12
+```
+
+Then, in Terminal:
+
+```bash
+cd ~
 git clone https://github.com/PRIYANKA-SELVAM/application-copilot.git
 cd application-copilot
-python3 -m venv .venv
-source .venv/bin/activate
+python3.12 -m venv .venv
+source .venv/bin/activate          # run this again in every new Terminal window before using the copilot
 pip install -r requirements.txt
-python -m unittest            # optional: runs the tests, no API key needed
+python -m unittest                 # optional: runs the tests, no API key needed
 ```
 
 Get a free Gemini API key at https://aistudio.google.com/apikey and make it available in your terminal:
 
 ```bash
-export GEMINI_API_KEY="paste-your-key"      # add this line to ~/.zshrc to keep it
+echo 'export GEMINI_API_KEY="paste-your-key"' >> ~/.zshrc
+source ~/.zshrc
 ```
+
+This keeps the key in your shell settings on your Mac, outside the repo, so it can never be committed. (The `GEMINI_API_KEY` repository secret is separate: it is only used by the Live evals workflow on GitHub.)
 
 Try it with the made-up candidate first (files go to `out/demo/`, which git ignores):
 
